@@ -1,0 +1,16 @@
+{
+  "name": "gpu-switchboard",
+  "owner": {
+    "name": "Sooraj Ram"
+  },
+  "metadata": {
+    "description": "GPU Switchboard: a graphics card for people who don't have one."
+  },
+  "plugins": [
+    {
+      "name": "gpu-switchboard",
+      "source": "./",
+      "description": "Hand heavy jobs to a free cloud GPU from Claude."
+    }
+  ]
+}

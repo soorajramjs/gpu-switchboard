@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-b8743f?style=flat-square" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/status-design%20draft-16130f?style=flat-square" alt="Status: design draft">
+  <img src="https://img.shields.io/badge/status-early%20build-16130f?style=flat-square" alt="Status: early build">
   <img src="https://img.shields.io/badge/GPU%20spend-%E2%82%B90-d2531c?style=flat-square" alt="GPU spend: zero">
   <img src="https://img.shields.io/badge/card%20needed-no-d2531c?style=flat-square" alt="Card needed: no">
   <img src="https://img.shields.io/badge/works%20in-Claude%20%C2%B7%20browser%20%C2%B7%20terminal-e0a36b?style=flat-square" alt="Works in Claude, browser or terminal">
@@ -27,7 +27,7 @@
 
 <br>
 
-> **Status: design draft.** The screenshots below are design previews of what's being built, not the finished app. The first real jobs are running now.
+> **Status: early build.** The Claude plugin and the command line work today, with one job type: **sort into categories**. The other job types and the local page are still being built; their screenshots are design previews.
 
 ## What is this
 
@@ -108,20 +108,29 @@ Same engine, same recipes. Pick the door that suits you.
 
 <p align="center"><img src="docs/assets/screen-claude.png" alt="Design preview: asking Claude Code to sort 40k reviews, with a 20-row test and the finished result" width="100%"></p>
 
-Install the plugin once. From then on you ask in plain words, and Claude handles the rest. Claude also brings it up on its own when something would take hours on your laptop.
+Install the plugin once. From then on you ask in plain words, and Claude handles the rest. Claude also brings it up on its own when something would take hours on your laptop. **Works today.**
+
+```
+/plugin marketplace add soorajramjs/gpu-switchboard
+/plugin install gpu-switchboard@gpu-switchboard
+```
 
 ### 2. The local page: buttons, no terminal
 
 <p align="center"><img src="docs/assets/screen-local-page.png" alt="Design preview: the local page with job types, a file, categories, an hours estimate and your running and finished jobs" width="100%"></p>
 
-Double-click the icon and a page opens in your browser. It runs on your own laptop (the address says `localhost`), so nothing is hosted and nobody else can see it. Pick a job, drop a file, press **Hand it over**.
+*Coming later.* Double-click the icon and a page opens in your browser. It runs on your own laptop (the address says `localhost`), so nothing is hosted and nobody else can see it. Pick a job, drop a file, press **Hand it over**.
 
 ### 3. The command line
 
+Works today, with Python 3.10+:
+
 ```bash
-gpu login
-gpu run sort --data reviews.csv --labels themes.txt --out results/
-gpu hours        # 26.4 of 30 h left this week
+python engine/gpu.py login
+python engine/gpu.py hours
+python engine/gpu.py run sort --data reviews.csv --labels themes.txt --try 20 --wait
+python engine/gpu.py run sort --data reviews.csv --labels themes.txt
+python engine/gpu.py collect
 ```
 
 More on each, and the option we decided against, in [docs/ways-in.md](docs/ways-in.md).
@@ -130,8 +139,8 @@ More on each, and the option we decided against, in [docs/ways-in.md](docs/ways-
 
 You need a free GPU account (phone number, no card) and ten minutes.
 
-1. Install GPU Switchboard (installer, plugin or `pip`, your choice).
-2. Click **Connect my account** and press **Allow** on the page that opens.
+1. Install the Claude plugin, or clone the repo for the command line.
+2. Connect your account once and press **Allow** on the page that opens.
 3. Hand over your first job. Try the 20-row test first.
 
 The [setup guide](docs/setup.md) walks through each way in, with screenshots.
@@ -140,15 +149,14 @@ The [setup guide](docs/setup.md) walks through each way in, with screenshots.
 
 | File | What it holds |
 |---|---|
-| `recipes/` | One small folder per job type: model, GPU, batch size, how to split the data. Add your own here |
-| `limits.json` | Free hours, session length and GPU types per provider. Changes a few times a year |
-| `engine/` | Pack, hand over, watch, carry over, collect |
-| `plugin/` | The Claude skill and the note that tells Claude you have a GPU |
-| `page/` | The local page |
-| [`site/`](site/index.html) | The one-file project website (Vercel: set Root Directory to `site`) |
+| [`recipes/`](recipes/) | One small folder per job type: model, GPU, batch size, how to split the data. Add your own here |
+| [`engine/gpu.py`](engine/gpu.py) | Pack, hand over, watch, collect, merge back into your file |
+| [`skills/gpu/`](skills/gpu/SKILL.md) | The Claude skill: when to offer the GPU and how to run a job |
+| [`.claude-plugin/`](.claude-plugin/) | Makes this repo installable as a Claude plugin |
+| [`site/`](site/index.html) | The one-file project website (`vercel.json` points Vercel at it) |
 | [`docs/ways-in.md`](docs/ways-in.md) | How each way in works, and why there's no hosted website |
 
-*Folders are planned; the design draft lives in `docs/` for now.*
+*Planned: more recipes, carry-over when hours run out mid-job, and the local page.*
 
 ## Try this as well
 

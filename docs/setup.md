@@ -1,12 +1,12 @@
 # Setup guide
 
-*Draft. Steps marked (planned) describe the finished version.*
+*The Claude plugin and the command line work today. Steps marked (planned) are still being built.*
 
 ## 1. Get a free GPU account (everyone, ~10 minutes)
 
 GPU Switchboard runs your jobs on free GPU hours from a cloud GPU provider, on **your own** free account. Today that's about 30 GPU hours a week, two T4 GPUs per job, and jobs of up to about 12 hours. No card.
 
-1. When you first connect (step 2 below), GPU Switchboard opens the provider's sign-up page. Sign up; Google sign-in is fine.
+1. Sign up for the free GPU account when you first connect (step 2 below); Google sign-in is fine.
 2. Verify your phone number in the account settings. Without it, jobs can't use the GPU or download models.
 3. Check it worked: your account page shows your free GPU hours for the week.
 
@@ -14,10 +14,14 @@ One account per person. Never make extra accounts to get more hours.
 
 ## 2. Pick your way in
 
-### Claude plugin (planned)
+### Claude plugin
 
-1. In Claude Code, install the GPU Switchboard plugin.
-2. Say "connect my GPU account". A page opens; press **Allow**. You'll see "Authentication Successful".
+1. In Claude Code, run:
+   ```
+   /plugin marketplace add soorajramjs/gpu-switchboard
+   /plugin install gpu-switchboard@gpu-switchboard
+   ```
+2. Say "connect my GPU account". Claude gives you one command to run in your own terminal; a page opens, press **Allow**. You'll see "Authentication Successful".
 3. Ask for a job: "sort the reviews in reviews.csv into the themes in themes.txt".
 
 ### Local page (planned)
@@ -26,21 +30,22 @@ One account per person. Never make extra accounts to get more hours.
 2. Open **GPU Switchboard** from the desktop.
 3. **Connect my account** → press **Allow** on the page that opens.
 
-### Command line (planned)
+### Command line
 
-Needs Python 3.10+.
+Needs Python 3.10+. Clone the repo, then:
 
 ```bash
-pip install gpu-switchboard
-gpu login          # opens the Allow page once
-gpu hours          # check your free hours
+python engine/gpu.py login         # opens the Allow page once
+python engine/gpu.py hours         # check your free hours
 ```
+
+Then see `python engine/gpu.py --help`. A one-word `gpu` command via `pip install` is planned.
 
 If the Allow page opens in a browser where you aren't signed in, copy the link from the terminal into the browser where you are. It still works, because it reports back to your own laptop.
 
 ## Where your sign-in lives
 
-After you press Allow, a small sign-in file is saved in your home folder on your laptop. It's outside the project folder and blocked by `.gitignore`, so it never ends up on GitHub. To disconnect, run `gpu logout`, or revoke access from your GPU account's settings.
+After you press Allow, a small sign-in file is saved in your home folder on your laptop. It's outside the project folder and blocked by `.gitignore`, so it never ends up on GitHub. To disconnect, delete that file, or revoke access from your GPU account's settings.
 
 ## Things that trip people up
 

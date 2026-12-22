@@ -1,0 +1,8 @@
+{
+  "name": "gpu-switchboard",
+  "version": "0.1.0",
+  "description": "A graphics card for people who don't have one: hand heavy jobs to free cloud GPU hours on your own account, close the laptop, collect the results.",
+  "author": { "name": "Sooraj Ram" },
+  "homepage": "https://github.com/soorajramjs/gpu-switchboard",
+  "license": "MIT"
+}
