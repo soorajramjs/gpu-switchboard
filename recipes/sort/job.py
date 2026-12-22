@@ -20,7 +20,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 T0 = time.time()
 MODEL = "BAAI/bge-reranker-v2-m3"
-THRESHOLD, FALLBACK = 0.5, 0.15
+THRESHOLD, FALLBACK = 0.5, 0.02  # this model scores low; 0.02 tested best on 1,036 real posts
 CHUNK, BATCH, MAXLEN = 100, 32, 512
 OUT = Path("/kaggle/working")
 
