@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<title>GPU Switchboard · inside Claude (design preview)</title>
+<style>
+  :root{--bg:#0c0b0a;--card:#16130f;--ink:#1f1d1a;--mute:#7a6f57;--blue:#2b4c8c;--red:#c23b22;--green:#3d7a3a}
+  body{margin:0;background:var(--bg);width:1280px;height:580px;overflow:hidden;font:15px/1.55 "IBM Plex Mono",Consolas,monospace;color:var(--ink)}
+  .win{margin:34px 60px;background:#16130f;border:1px solid #2b251d;height:510px;color:#e9e2cf}
+  .bar{background:#1d1913;color:#968a77;border-bottom:1px solid #2b251d;padding:8px 16px;font-size:13px;letter-spacing:2px;display:flex;justify-content:space-between}
+  .c{padding:22px 30px}
+  .you{color:#e0a36b}
+  .you:before{content:"> ";color:#a99d80}
+  .cl{margin:12px 0 18px 0;padding-left:16px;border-left:3px solid #4a453a}
+  .tool{color:#a99d80;font-size:13px}
+  .ok{color:#f3a632}
+  .blue{color:#8fb0ee}
+  .red{color:#ff8a70}
+  .box{border:1.5px solid #6d6555;padding:10px 14px;margin:10px 0;display:block;width:fit-content}
+  .btn{display:inline-block;border:1.5px solid #e9e2cf;padding:3px 12px;margin-right:8px;font-size:13px}
+  .btn.p{background:#b8743f;color:#120d08;border-color:#b8743f}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><span>CLAUDE CODE · ~/review-study</span><span>/gpu ready · 26.4 h free this week</span></div>
+  <div class="c">
+    <div class="you">sort the 40k app reviews in reviews.csv into the 30 themes in themes.txt</div>
+    <div class="cl">
+      That's about 7 hours on this laptop's processor. You have a borrowed GPU set up, where it would take about <b>1 h 10 min</b> and you can close the laptop.
+      <div class="box">
+        <div class="tool">gpu · sort · 40,112 rows · 30 categories · 2 × T4</div>
+        <div>Try 20 rows first → <span class="ok">20/20 tagged in 48 s</span>. Sample looks right:</div>
+        <div class="blue">"keeps logging me out and the sync takes forever" → login fails, slow sync</div>
+        <div class="blue">"great app but an ad after every single tap" → too many ads</div>
+      </div>
+      <div><span class="btn p">Run all 40k</span><span class="btn">Change themes</span></div>
+    </div>
+    <div class="you">run all</div>
+    <div class="cl">
+      <span class="tool">gpu · job handed over 21:04 · checking back every 10 min</span><br>
+      Running. I'll tell you when it's back. <span class="tool">(it carries on if the laptop sleeps)</span>
+    </div>
+    <div class="cl">
+      <span class="ok">✓ Done 22:13</span> · 1 h 09 min of GPU · 25.2 h left this week<br>
+      Saved <span class="blue">results/reviews_tagged.csv</span> (a theme column added) and <span class="blue">results/theme_counts.csv</span>.<br>
+      Top 3: too many ads 19% · crashes on open 13% · slow sync 10%. <span class="red">612 rows fit no theme</span>: want me to group those?
+    </div>
+  </div>
+</div>
+</body>
+</html>

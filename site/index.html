@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Switchboard · a graphics card for people who don't have one</title>
+<meta name="description" content="Hand over the heavy job, close the laptop, collect the results. Free GPU hours on your own account. No card. Coming soon, open source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --die:#0c0b0a; --pkg:#16130f; --line:#2b251d; --copper:#b8743f; --copper-hi:#e0a36b;
+    --txt:#ece4d6; --mute:#968a77; --cold:#1b2a36; --hot1:#7a1f12; --hot2:#d2531c; --hot3:#f3a632; --hot4:#fff1c9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--die);color:var(--txt);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+  a{color:var(--copper-hi)}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:16px}
+  nav b{letter-spacing:.02em}
+  nav a{color:var(--txt);text-decoration:none;margin-left:22px}
+  nav a:hover{color:var(--copper-hi)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;min-height:min(82vh,760px);padding:20px 0 60px}
+  h1{font-size:clamp(40px,5.4vw,70px);line-height:1.02;margin:0 0 22px;font-weight:700;letter-spacing:-.01em}
+  h1 span{color:var(--copper-hi)}
+  .lede{font-size:20px;color:#d8cfbf;max-width:30ch;margin:0 0 24px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-block;padding:13px 20px;border:1.5px solid var(--copper);color:var(--txt);text-decoration:none;font-weight:600}
+  .btn.solid{background:var(--copper);color:#120d08;border-color:var(--copper)}
+  .soon{color:var(--mute);font-size:15px}
+
+  /* chip */
+  .chip{background:var(--pkg);border:1.5px solid var(--line);padding:22px;position:relative}
+  .chip canvas{width:100%;aspect-ratio:1/1;display:block;background:var(--die);border:1px solid var(--line)}
+  .read{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:14px;border:1px solid var(--line)}
+  .read div{background:var(--pkg);padding:10px 12px}
+  .read small{display:block;color:var(--mute);font-size:12px}
+  .read b{font-size:18px}
+  .job{margin-top:12px;font-size:14px;color:#d8cfbf;display:flex;justify-content:space-between;gap:12px}
+  .bar{height:6px;background:var(--cold);margin-top:8px;position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--hot1),var(--hot2),var(--hot3))}
+
+  section{padding:96px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;margin:0 0 18px;max-width:22ch}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  p.big{font-size:21px;color:#d8cfbf;max-width:46ch}
+
+  /* problem: laptop vs gpu */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+  .vs div{background:var(--pkg);padding:22px}
+  .vs h3{margin:0 0 6px;font-size:16px;color:var(--mute);font-weight:600}
+  .vs .t{font-size:38px;font-weight:700}
+  .vs .t.hot{color:var(--hot3)}
+  .vs p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border:1px solid var(--line)}
+  .steps div{padding:24px;border-right:1px solid var(--line);position:relative}
+  .steps div:last-child{border-right:0}
+  .steps b{display:block;font-size:19px;margin-bottom:8px}
+  .steps p{margin:0;color:var(--mute);font-size:15px}
+  .steps .n{font-family:"IBM Plex Mono",monospace;color:var(--copper);font-size:14px;margin-bottom:14px;display:block}
+
+  /* jobs list */
+  .jobs{margin-top:34px}
+  .jobs .r{display:grid;grid-template-columns:260px 1fr 1fr;gap:24px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .jobs .r b{font-size:19px}
+  .jobs .r span{color:var(--mute);font-size:15px}
+  .jobs .r em{font-style:normal;color:#d8cfbf;font-size:15px}
+
+  /* ways in */
+  .ways{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px;margin-top:36px}
+  .ways h3{font-size:22px;margin:0 0 8px}
+  .ways p{color:var(--mute);margin:0 0 14px;font-size:15px}
+  .ways pre{background:var(--pkg);border:1px solid var(--line);padding:14px;font-size:13px;overflow:auto;margin:0;color:#d8cfbf}
+
+  /* caveats */
+  .cav{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 56px;margin-top:30px}
+  .cav p{margin:0;color:#d8cfbf}
+  .cav b{color:var(--txt)}
+
+  /* family */
+  .family{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:30px}
+  .family a{display:block;background:var(--pkg);padding:26px;text-decoration:none;color:var(--txt)}
+  .family a:hover{background:#1d1913}
+  .family small{color:var(--mute);display:block;margin-bottom:6px}
+  .family b{font-size:24px;display:block;margin-bottom:6px}
+  .family p{margin:0;color:#d8cfbf;font-size:15px}
+  .family .here{opacity:.75}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--mute);font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  footer b{color:var(--txt)}
+
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 28px;max-width:520px}
+  .board div{background:var(--pkg);padding:12px 16px}
+  .board span{display:block;font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:600;line-height:1.15;color:var(--txt)}
+  .board div:first-child span{color:var(--hot3)}
+  .board small{color:var(--mute);font-size:13px}
+  .foot{color:var(--mute);font-size:13px;margin:16px 0 0;max-width:52ch}
+  .brand .by{color:var(--mute);font-weight:400;margin-left:6px}
+  .ben{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+  .ben>div{background:var(--pkg);padding:40px}
+  .ben h2{font-size:clamp(26px,2.8vw,36px)}
+  .ben p{margin:0;color:#d8cfbf;font-size:18px;max-width:40ch}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px}
+  .cmp figure{margin:0;background:var(--pkg);border:1px solid var(--line);padding:24px}
+  .cmp svg{width:100%;height:auto;display:block}
+  .cmp figcaption{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin-top:14px;align-items:end}
+  .cmp figcaption b{font-size:20px}
+  .cmp figcaption span{grid-column:1;color:var(--mute);font-size:15px}
+  .cmp figcaption em{grid-column:2;grid-row:1/3;font-style:normal;font-size:40px;font-weight:700}
+  .cmp .slow{color:var(--txt)} .cmp .fast{color:var(--hot3)}
+  .fan{transform-origin:125px 125px;animation:spin 1.1s linear infinite}
+  .fan2{transform-origin:295px 125px;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.fan,.fan2{animation:none}}
+  .jobsline{margin:28px 0 0;color:#d8cfbf;font-size:16px}
+  .note{color:var(--mute);font-size:14px;margin:8px 0 0}
+  .ben>*,.cmp>*,.hero>*,.two>*,.ways>*,.cav>*,.family>*,.vs>*{min-width:0}
+  @media (max-width:860px){
+    .hero,.two,.ways,.cav,.family,.ben,.cmp{grid-template-columns:1fr}
+    .ben>div{padding:28px}
+    .hero{min-height:auto;gap:36px}
+    .steps{grid-template-columns:1fr 1fr}
+    .steps div:nth-child(2){border-right:0}
+    .steps div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .jobs .r{grid-template-columns:1fr;gap:4px}
+    nav a.hide{display:none}
+    section{padding:64px 0}
+  }
+</style>
+</head>
+<body id="top">
+<div class="wrap">
+  <nav>
+    <span class="brand"><b>GPU Switchboard</b> <span class="by">by Sooraj Ram</span></span>
+    <div><a href="https://github.com/soorajramjs">GitHub</a></div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>A graphics card for people who <span>don't have one.</span></h1>
+      <p class="lede">Hand over the heavy job, close the laptop, collect the results. Free GPU hours on your own account, no card.</p>
+      <div class="board">
+        <div><span>30 h</span><small>free GPU time a week*</small></div>
+        <div><span>2 × T4</span><small>32 GB graphics memory per job</small></div>
+        <div><span>12 h</span><small>longest single job, laptop off</small></div>
+        <div><span>₹0</span><small>spend, no card anywhere</small></div>
+      </div>
+      <div class="cta">
+        <a class="btn solid" href="https://github.com/soorajramjs">Follow the build on GitHub</a>
+        <span class="soon">Open source · coming soon</span>
+      </div>
+      <p class="foot">* Today's free allowance on your own free GPU account. Free limits change over time.</p>
+    </div>
+    <div class="chip" aria-label="Illustration: a GPU chip heating up block by block as a job runs">
+      <canvas id="die" width="560" height="560"></canvas>
+      <div class="read mono">
+        <div><small>load</small><b id="util">0%</b></div>
+        <div><small>die temp</small><b id="temp">34°C</b></div>
+        <div><small>your laptop</small><b>asleep</b></div>
+      </div>
+      <div class="job mono"><span id="jobname">sorting 40,112 reviews into 30 themes</span><span id="jobpct">0%</span></div>
+      <div class="bar"><i id="jobbar" style="width:0%"></i></div>
+    </div>
+  </header>
+</div>
+
+<section id="benefits">
+  <div class="wrap">
+    <div class="ben">
+      <div>
+        <h2>Shut the laptop. The work keeps running.</h2>
+        <p>The job runs on GPUs in the cloud, not on your machine. Close the lid, go to sleep, take the laptop on a train. Your results are waiting when you're back.</p>
+      </div>
+      <div>
+        <h2>Better compute. Nothing to pay.</h2>
+        <p>Two proper graphics cards, the kind your laptop doesn't have, on free hours from your own account. Around 30 hours a week. No card, no subscription.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <h2>Same job. Very different machine.</h2>
+    <div class="cmp">
+      <figure>
+        <svg viewBox="0 0 420 260" role="img" aria-label="A laptop, still working, its progress bar at 8 percent">
+          <rect x="70" y="30" width="280" height="170" rx="8" fill="#16130f" stroke="#3a3127" stroke-width="3"/>
+          <rect x="86" y="46" width="248" height="138" fill="#0c0b0a"/>
+          <text x="104" y="84" font-family="IBM Plex Mono,monospace" font-size="13" fill="#968a77">sorting 40,112 reviews…</text>
+          <rect x="104" y="98" width="212" height="10" fill="#1b2a36"/><rect x="104" y="98" width="17" height="10" fill="#7a1f12"/>
+          <text x="104" y="134" font-family="IBM Plex Mono,monospace" font-size="13" fill="#968a77">8% · fan at full speed</text>
+          <text x="104" y="158" font-family="IBM Plex Mono,monospace" font-size="13" fill="#968a77">don't close the lid</text>
+          <path d="M40 200 H380 L360 226 H60 Z" fill="#1d1913" stroke="#3a3127" stroke-width="3"/>
+          <rect x="185" y="208" width="50" height="8" rx="3" fill="#2b251d"/>
+        </svg>
+        <figcaption><b>Your laptop</b><span>No graphics card. The processor does it all, and the laptop has to stay awake.</span><em class="slow">hours</em></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 420 260" role="img" aria-label="A graphics card with two fans, its job finished">
+          <rect x="30" y="50" width="360" height="150" rx="6" fill="#16130f" stroke="#b8743f" stroke-width="3"/>
+          <rect x="30" y="200" width="200" height="14" fill="#b8743f"/>
+          <g fill="none" stroke="#e0a36b" stroke-width="2">
+            <circle cx="125" cy="125" r="52"/><circle cx="295" cy="125" r="52"/>
+            <circle cx="125" cy="125" r="12" fill="#e0a36b"/><circle cx="295" cy="125" r="12" fill="#e0a36b"/>
+          </g>
+          <g stroke="#b8743f" stroke-width="7" stroke-linecap="round" class="fan">
+            <path d="M125 125 L125 80 M125 125 L164 147 M125 125 L86 147"/>
+          </g>
+          <g stroke="#b8743f" stroke-width="7" stroke-linecap="round" class="fan2">
+            <path d="M295 125 L295 80 M295 125 L334 147 M295 125 L256 147"/>
+          </g>
+          <text x="210" y="36" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="14" fill="#e0a36b">2 × T4 · 32 GB graphics memory</text>
+          <text x="210" y="244" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="14" fill="#f3a632">done · results in your folder</text>
+        </svg>
+        <figcaption><b>A borrowed GPU</b><span>Two graphics cards in the cloud, built for exactly this kind of work.</span><em class="fast">minutes</em></figcaption>
+      </figure>
+    </div>
+    <p class="jobsline">Good for: sorting rows into categories · search by meaning · finding themes · audio to text · running a bigger AI over a sheet · making images</p>
+    <p class="note">Real timings from our own test jobs go here once they're in.</p>
+  </div>
+</section>
+
+<section id="family">
+  <div class="wrap">
+    <div class="family">
+      <a href="https://github.com/soorajramjs/inference-api-switchboard"><small>Try this as well</small><b>Inference Switchboard</b><p>Free AI text for your apps. One endpoint, every free model.</p></a>
+      <a class="here" href="#top"><small>You're here</small><b>GPU Switchboard</b><p>Free GPU hours for heavy jobs, without a GPU of your own.</p></a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>GPU Switchboard <b>by Sooraj Ram</b> · <a href="https://github.com/soorajramjs">GitHub</a></span>
+    <span>Open source, MIT · no cookies, no tracking</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('die'), g = cv.getContext('2d');
+  const W = cv.width, N = 8, pad = 34, gap = 6, cell = (W - pad*2 - gap*(N-1)) / N;
+  const heat = Array(N*N).fill(0), target = Array(N*N).fill(0);
+  const stops = [[0,[27,42,54]],[.35,[122,31,18]],[.6,[210,83,28]],[.85,[243,166,50]],[1,[255,241,201]]];
+  const col = t => { for (let i=1;i<stops.length;i++){ if (t<=stops[i][0]){ const [a,ca]=stops[i-1],[b,cb]=stops[i],k=(t-a)/(b-a); return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*k)).join(',')})`; } } return 'rgb(255,241,201)'; };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const jobs = ['sorting 40,112 reviews into 30 themes','transcribing 14 podcast episodes','indexing 9,800 notes by meaning','making 50 sprites in one style'];
+  let p = 0.42, j = 0, t = 0;
+  for (let i=0;i<N*N;i++) heat[i] = i < Math.floor(p*N*N) ? 0.65 : 0.06;
+  const util = document.getElementById('util'), temp = document.getElementById('temp'),
+        bar = document.getElementById('jobbar'), pct = document.getElementById('jobpct'), name = document.getElementById('jobname');
+
+  function draw(){
+    g.fillStyle = '#0c0b0a'; g.fillRect(0,0,W,W);
+    // copper traces round the die
+    g.strokeStyle = '#3a2a1b'; g.lineWidth = 1;
+    for (let i=0;i<22;i++){ const o = 8 + i*24.5; g.beginPath(); g.moveTo(o,0); g.lineTo(o,10); g.moveTo(o,W); g.lineTo(o,W-10); g.moveTo(0,o); g.lineTo(10,o); g.moveTo(W,o); g.lineTo(W-10,o); g.stroke(); }
+    g.strokeStyle = '#b8743f'; g.lineWidth = 1.5; g.strokeRect(pad-12,pad-12,W-2*(pad-12),W-2*(pad-12));
+    for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+      const i=y*N+x, px=pad+x*(cell+gap), py=pad+y*(cell+gap);
+      g.fillStyle = col(heat[i]); g.fillRect(px,py,cell,cell);
+      g.fillStyle = 'rgba(12,11,10,.35)'; g.fillRect(px+cell*.12,py+cell*.12,cell*.76,2); g.fillRect(px+cell*.12,py+cell*.5,cell*.5,2);
+    }
+  }
+  function step(){
+    t++;
+    p += 0.0016;
+    if (p >= 1){ p = 0; j = (j+1) % jobs.length; name.textContent = jobs[j]; }
+    const active = Math.floor(p * N*N);
+    for (let i=0;i<N*N;i++){
+      const wave = Math.sin(t*0.05 + i*0.7)*0.08;
+      target[i] = i <= active ? 0.62 + wave + (i > active-10 ? 0.28 : 0) : 0.06;
+      heat[i] += (Math.max(0,Math.min(1,target[i])) - heat[i]) * 0.06;
+    }
+    const avg = heat.reduce((a,b)=>a+b,0)/heat.length;
+    util.textContent = Math.round(Math.min(99, 20 + p*85)) + '%';
+    temp.textContent = Math.round(34 + avg*42) + '°C';
+    bar.style.width = (p*100).toFixed(1) + '%'; pct.textContent = Math.round(p*100) + '%';
+    draw(); requestAnimationFrame(step);
+  }
+  if (reduce){ p = .64; for (let i=0;i<N*N;i++) heat[i] = i < 41 ? .7 : .06; util.textContent='74%'; temp.textContent='63°C'; bar.style.width='64%'; pct.textContent='64%'; draw(); }
+  else step();
+})();
+</script>
+</body>
+</html>

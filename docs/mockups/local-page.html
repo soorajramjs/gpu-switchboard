@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GPU Switchboard · local page (design preview)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--die:#0c0b0a;--pkg:#16130f;--pkg2:#1d1913;--line:#2b251d;--copper:#b8743f;--copper-hi:#e0a36b;--txt:#ece4d6;--soft:#d8cfbf;--mute:#968a77;--cold:#1b2a36;--hot2:#d2531c;--hot3:#f3a632}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--die);color:var(--txt);font:15px/1.45 "IBM Plex Sans","Segoe UI",sans-serif;width:1280px;height:780px;overflow:hidden}
+  .mono{font-family:"IBM Plex Mono",Consolas,monospace}
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:24px}
+  header .sub{color:var(--mute);font-size:14px}
+  .meter{display:flex;gap:22px;align-items:center}
+  .acct{font-size:14px;color:var(--mute)} .acct b{color:#8fd18a;font-weight:600}
+  .bar{width:220px;height:8px;background:var(--cold);position:relative}
+  .bar i{position:absolute;inset:0;width:88%;background:linear-gradient(90deg,#7a1f12,var(--hot2),var(--hot3))}
+  main{display:grid;grid-template-columns:1fr 400px;gap:28px;padding:26px 40px}
+  .card{background:var(--pkg);border:1px solid var(--line)}
+  .hd{display:flex;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px}
+  .hd b{color:var(--txt);font-size:16px}
+  .body{padding:18px 22px}
+  .label{font-size:13px;color:var(--mute);margin:4px 0 10px}
+  .jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+  .job{border:1px solid var(--line);padding:10px 12px;background:var(--pkg2)}
+  .job b{display:block;font-size:15px}
+  .job span{font-size:12px;color:var(--mute)}
+  .job.on{border-color:var(--copper);background:#2a1d12}
+  .job.on b{color:var(--copper-hi)}
+  .row{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start;margin:10px 0}
+  .field{border-bottom:1px solid var(--line);color:var(--soft);padding:2px 4px 6px}
+  .drop{border:1px dashed var(--copper);padding:12px 14px;color:var(--soft);background:var(--pkg2)}
+  .drop small{color:var(--mute)}
+  .cats{color:var(--soft);font-size:14px;columns:2;padding:4px 4px 8px;border-bottom:1px solid var(--line)}
+  .est{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .est p{margin:0;font-size:14px}
+  .btn{border:1.5px solid var(--copper);padding:10px 18px;font:inherit;font-weight:600;background:transparent;color:var(--txt);margin-left:10px}
+  .btn.go{background:var(--copper);color:#120d08}
+  aside h2{margin:0 0 12px;font-size:20px}
+  .slip{background:var(--pkg);border:1px solid var(--line);padding:14px 16px;margin-bottom:12px;position:relative}
+  .slip h3{margin:0 0 4px;font-size:15px}
+  .slip p{margin:0;font-size:13px;color:var(--mute)}
+  .prog{height:6px;background:var(--cold);margin:10px 0 6px;position:relative}
+  .prog i{position:absolute;inset:0;background:linear-gradient(90deg,#7a1f12,var(--hot2),var(--hot3))}
+  .tag{position:absolute;right:14px;top:14px;font-size:12px;padding:2px 8px;border:1px solid var(--line);color:var(--mute)}
+  .tag.run{border-color:var(--hot2);color:var(--hot3)}
+  .tag.done{border-color:#3d6b3a;color:#8fd18a}
+  .open{font-size:13px;color:var(--copper-hi);text-decoration:underline}
+  .note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>GPU Switchboard</h1>
+    <div class="sub">a graphics card for people who don't have one</div>
+  </div>
+  <div class="meter">
+    <div class="acct">GPU account <b>● connected</b></div>
+    <div>
+      <div style="font-size:13px;color:var(--mute)">Free GPU time this week</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:4px"><div class="bar"><i></i></div><b class="mono">26.4 h left</b></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <div class="hd"><b>New job</b><span>step 2 of 3</span></div>
+    <div class="body">
+      <div class="label">What do you want done?</div>
+      <div class="jobs">
+        <div class="job on"><b>Sort into categories</b><span>tag every row</span></div>
+        <div class="job"><b>Find similar</b><span>make it searchable by meaning</span></div>
+        <div class="job"><b>Find themes</b><span>groups you haven't named</span></div>
+        <div class="job"><b>Audio to text</b><span>podcasts, videos, calls</span></div>
+        <div class="job"><b>Run a bigger AI</b><span>one prompt over every row</span></div>
+        <div class="job"><b>Make images</b><span>a set in one style</span></div>
+      </div>
+      <div class="row"><div class="label">Your file</div>
+        <div class="drop">app_reviews.csv &nbsp;·&nbsp; 40,112 rows &nbsp;·&nbsp; column: <u>review</u><br><small>drop a spreadsheet or folder to change</small></div></div>
+      <div class="row"><div class="label">Categories</div>
+        <div class="cats">crashes on open<br>too many ads<br>login fails<br>battery drain<br>slow sync<br>wants dark mode<br>price too high<br>lost my data<br>… 22 more</div></div>
+      <div class="row"><div class="label">Save to</div><div class="field mono">D:\Projects\review-study\results</div></div>
+      <div class="est">
+        <p><b>About 1 h 10 min of GPU.</b> You can close the laptop.<br><span style="color:var(--mute);font-size:13px">Leaves 25.2 h this week</span></p>
+        <div><button class="btn">Try 20 rows first</button><button class="btn go">Hand it over</button></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <h2>Your jobs</h2>
+    <div class="slip">
+      <span class="tag run">running</span>
+      <h3>Sort 40k reviews · 30 themes</h3><p>on 2 × T4 in the cloud</p>
+      <div class="prog"><i style="width:31%"></i></div><p class="mono">12,400 of 40,112 · ~45 min left</p>
+    </div>
+    <div class="slip">
+      <span class="tag done">done</span>
+      <h3>Search index · 9,800 notes</h3><p>finished 19:42 · 22 min of GPU</p>
+      <p style="margin-top:8px"><span class="open">open folder</span> &nbsp; <span class="open">open in Excel</span></p>
+    </div>
+    <div class="slip">
+      <span class="tag done">done</span>
+      <h3>Transcribe 14 episodes</h3><p>out of hours Sunday · carried on Monday</p>
+      <p style="margin-top:8px"><span class="open">open folder</span></p>
+    </div>
+    <div class="note">Everything runs on your own free account.<br>Your sign-in never leaves this laptop.</div>
+  </aside>
+</main>
+</body>
+</html>

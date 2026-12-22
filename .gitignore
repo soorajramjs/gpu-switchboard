@@ -1,0 +1,10 @@
+data/
+node_modules/
+.env*
+!.env.example
+__pycache__/
+phase0/kernel/out/
+
+credentials.json
+access_token
+*.pyc
