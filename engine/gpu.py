@@ -9,6 +9,7 @@
     gpu collect [JOB]               download finished results into the job's output folder
     gpu jobs                        list every job
     gpu clean JOB                   delete a finished job's uploaded data from the cloud
+    gpu dash [--no-open]            build and open your usage page (local file, nothing hosted)
 
 Today the GPU source is Kaggle, driven through its official command-line tool.
 Everything about a job is kept in ~/.gpu-switchboard/jobs/<job>/.
@@ -315,6 +316,19 @@ def cmd_clean(a):
         print(kg("datasets", "delete", j["dataset"], "-y", check=False).strip() or f"Deleted {j['dataset']}")
 
 
+def cmd_dash(a):
+    import dash
+    try:
+        q, user = quota(), username()
+    except SystemExit as err:
+        print(f"Couldn't check your hours ({str(err).splitlines()[0]}); showing job history only.")
+        q, user = None, None
+    page = dash.build(load(), JOBS, q, user, HOME / "dashboard.html")
+    print(f"Usage page: {page}")
+    if not a.no_open:
+        dash.open_page(page)
+
+
 def main():
     p = argparse.ArgumentParser(prog="gpu", description="A graphics card for people who don't have one.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -342,6 +356,9 @@ def main():
     k = sub.add_parser("clean")
     k.add_argument("job")
     k.set_defaults(fn=cmd_clean)
+    d = sub.add_parser("dash")
+    d.add_argument("--no-open", action="store_true", help="build the page but don't open it")
+    d.set_defaults(fn=cmd_dash)
     a = p.parse_args()
     JOBS.mkdir(parents=True, exist_ok=True)
     a.fn(a)

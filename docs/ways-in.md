@@ -73,7 +73,10 @@ gpu run sort ... --try 20                  # test slice only
 gpu status                                 # your jobs
 gpu collect 0003                           # fetch results if you were offline
 gpu recipes                                # what jobs exist
+gpu dash                                   # your usage page: hours left, where they went, every job
 ```
+
+`gpu dash` writes `~/.gpu-switchboard/dashboard.html` on your own laptop and opens it. It reads your job records and asks the provider for your hours with the login already on your machine. The page holds no key and nothing is uploaded, so everyone who installs it sees only their own account.
 
 This is also what the plugin and the local page call underneath.
 
